@@ -1,0 +1,16 @@
+{
+  "name": "openlatex",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "workspaces": ["apps/desktop"],
+  "engines": { "node": ">=24.22.0 <25" },
+  "scripts": {
+    "dev": "npm run dev --workspace @openlatex/desktop",
+    "build": "npm run build --workspace @openlatex/desktop",
+    "typecheck": "npm run typecheck --workspace @openlatex/desktop",
+    "tauri": "npm run tauri --workspace @openlatex/desktop --",
+    "test:rust": "cargo test --workspace"
+  }
+}

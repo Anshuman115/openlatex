@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0b5cad"/>
+  <path fill="#fff" fill-rule="evenodd" d="M92 66C54 66 42 93 42 128s12 62 50 62 50-27 50-62-12-62-50-62Zm0 21c22 0 29 18 29 41s-7 41-29 41-29-18-29-41 7-41 29-41Z"/>
+  <path fill="#fff" d="M160 66h21v102h33v22h-54Z"/>
+</svg>

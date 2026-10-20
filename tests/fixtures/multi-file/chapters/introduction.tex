@@ -1,0 +1,26 @@
+\section{Introduction}\label{sec:introduction}
+This paragraph belongs to an included file. It contains \emph{emphasis},
+\textbf{strong text}, and a citation~\cite{fixture}.
+
+% Source-preservation sentinel beside a custom command.
+The \keptword{custom command} must remain intact when surrounding prose changes.
+
+\subsection{Lists and mathematics}
+\begin{itemize}
+  \item First item.
+  \item Second item with inline mathematics $a^2+b^2=c^2$.
+\end{itemize}
+\begin{equation}\label{eq:energy}
+  E = mc^2
+\end{equation}
+Equation~\ref{eq:energy} belongs to Section~\ref{sec:introduction}.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{lr}
+    Item & Value \\
+    Alpha & 10 \\
+    Beta & 20
+  \end{tabular}
+  \caption{Original fixture data.}\label{tab:values}
+\end{table}
