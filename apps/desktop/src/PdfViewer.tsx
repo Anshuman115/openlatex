@@ -659,13 +659,18 @@ function itemSubRect(item: PdfTextItem, from: number, to: number): PdfSelectionR
   const end = Math.min(1, Math.max(start, to / length));
   if (end - start <= 0) return null;
   const matrix = item.transform;
-  const x0 = item.width * start;
-  const x1 = item.width * end;
+  // Item sizes are already in page units, while the matrix also carries the font size.
+  const scaleX = Math.hypot(matrix[0], matrix[1]);
+  const scaleY = Math.hypot(matrix[2], matrix[3]);
+  if (scaleX === 0 || scaleY === 0) return null;
+  const x0 = (item.width * start) / scaleX;
+  const x1 = (item.width * end) / scaleX;
+  const top = item.height / scaleY;
   const points: Array<[number, number]> = [
     applyMatrix(matrix, x0, 0),
     applyMatrix(matrix, x1, 0),
-    applyMatrix(matrix, x1, item.height),
-    applyMatrix(matrix, x0, item.height),
+    applyMatrix(matrix, x1, top),
+    applyMatrix(matrix, x0, top),
   ];
   const bounds = boundsOf(points);
   return bounds.width > 0 && bounds.height > 0 ? bounds : null;

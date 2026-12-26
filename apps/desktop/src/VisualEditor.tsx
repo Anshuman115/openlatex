@@ -166,7 +166,8 @@ function forest(entries: Entry[], containers: Tree[], setupEnd: number, source: 
       // A list item's own prose spans the whitespace after its trimmed content, so contain it by the full item.
       contentEnd: n.kind === 'list_item' ? n.source.end : n.content.end, kind: n.kind, entry, children: [] });
   }
-  all.sort((a, b) => a.start - b.start || b.end - a.end || Number(!a.entry) - Number(!b.entry));
+  // An empty anchor right before a list item must not come after it, or it would close the item.
+  all.sort((a, b) => a.start - b.start || Number(a.end > a.start) - Number(b.end > b.start) || b.end - a.end || Number(!a.entry) - Number(!b.entry));
   const roots: Tree[] = [];
   const stack: Tree[] = [];
   for (const node of all) {
