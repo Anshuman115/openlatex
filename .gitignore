@@ -8,5 +8,17 @@
 *.log
 *.[mM][dD]
 !/README.md
+!/docs/DEPLOY.md
 /.omp/
 /openspec/
+/.local-dev/
+__pycache__/
+/apps/desktop/public/pdfjs/
+/crates/compile-worker/target/
+.env*
+!.env.example
+*.p12
+*.pem
+*.key
+/.superpowers/
+/.idea/

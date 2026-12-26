@@ -1,5 +1,8 @@
+pub mod import;
+
 use serde::Serialize;
 use std::{
+    ffi::OsStr,
     fs, io,
     path::{Path, PathBuf},
 };
@@ -63,7 +66,7 @@ pub fn inspect_project(folder: &Path) -> io::Result<ProjectSummary> {
         for item in fs::read_dir(resolved)? {
             let item = item?;
             let file_name = item.file_name();
-            if file_name == ".git" || file_name == ".openlatex" {
+            if is_history_metadata(&file_name) {
                 continue;
             }
             let path = match parent {
@@ -101,6 +104,12 @@ pub fn inspect_project(folder: &Path) -> io::Result<ProjectSummary> {
 
 fn require_utf8(path: &Path) -> io::Result<()> {
     path.to_str().map(|_| ()).ok_or_else(invalid_path_encoding)
+}
+
+fn is_history_metadata(name: &OsStr) -> bool {
+    name.to_str().is_some_and(|name| {
+        name.eq_ignore_ascii_case(".git") || name.eq_ignore_ascii_case(".openlatex")
+    })
 }
 
 fn invalid_path_encoding() -> io::Error {
