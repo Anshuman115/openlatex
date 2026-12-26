@@ -1,0 +1,19 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newcommand{\sealedword}[2][amber]{\textsc{#1}: \textit{#2}}
+\newenvironment{sealedregion}[1]{\begin{quote}\textbf{#1}\par}{\end{quote}}
+\begin{document}
+\section*{Protected source regions}
+UNKNOWN-REGION-617 is ordinary prose before a custom macro.
+
+% UNKNOWN-SOURCE-KEEP-725: preserve the optional argument and exact custom body.
+\sealedword[cobalt]{CUSTOM-BODY-725}
+
+\begin{sealedregion}{CUSTOM-ENVIRONMENT-936}
+This body has \emph{nested source} whose custom semantics are not inferred.
+\end{sealedregion}
+
+Ordinary prose after the custom environment contains AFTER-REGION-248.
+\end{document}

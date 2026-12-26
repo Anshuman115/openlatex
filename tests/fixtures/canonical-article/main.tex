@@ -1,0 +1,23 @@
+\documentclass{openlatexfixture}
+\title{Canonical authoring article}
+\author{Ada Example}
+\date{20 October 2026}
+\begin{document}
+\maketitle
+\input{sections/content}
+\clearpage
+\section{A document-relative drawing}\label{sec:drawing}
+\begin{figure}[ht]
+  \centering
+  \input{assets/orbit}
+  \caption{Three original nodes joined by a triangular path.}\label{fig:orbit}
+\end{figure}
+The drawing marker is ORBIT-ASSET-731. Figure~\ref{fig:orbit} belongs to
+Section~\ref{sec:drawing}; Table~\ref{tab:measurements} remains in the source file.
+
+A citation names the original fixture book~\cite{example2026}.
+The \fixtureterm{CLASS-SENTINEL-924} command belongs to the custom class.
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

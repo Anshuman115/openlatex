@@ -1,0 +1,35 @@
+\section{Source-preserving structures}\label{sec:structures}
+CANONICAL-ARTICLE-417 opens a paragraph with \emph{gentle emphasis} and
+\textbf{strong emphasis}. Literal prose includes 20\%, A\&B, a\_b,
+\#3, \$5, and \{braces\}.
+
+% PRESERVE-EXACT-582: spacing, punctuation, and this comment survive adjacent edits.
+The   \fixtureterm{CUSTOM-MACRO-582}   stays unchanged beside editable prose.
+
+\subsection{Lists and mathematics}
+\begin{itemize}
+  \item A red sample with \emph{nested emphasis}.
+  \item A blue sample with inline mathematics \(a^2+b^2=c^2\).
+\end{itemize}
+\begin{enumerate}
+  \item Collect the samples.
+  \item Compare the measurements.
+\end{enumerate}
+A second inline form is $x+y=7$.
+\[
+  \sum_{k=1}^{3} k = 6
+\]
+\begin{equation}\label{eq:energy}
+  E = mc^2
+\end{equation}
+Equation~\ref{eq:energy} is a numbered display.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{lr}
+    Sample & Count \\
+    Red & 12 \\
+    Blue & 24
+  \end{tabular}
+  \caption{Original sample measurements.}\label{tab:measurements}
+\end{table}

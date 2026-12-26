@@ -1,0 +1,14 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[nonumberlist]{glossaries}
+\makeglossaries
+\newglossaryentry{orbitalpha}{name={Orbit alpha},description={Original glossary description ALPHA-826}}
+\newglossaryentry{orbitbeta}{name={Orbit beta},description={Original glossary description BETA-915}}
+\begin{document}
+\section*{Glossary source page}
+GLOSSARY-SOURCE-482 introduces \gls{orbitalpha} and \gls{orbitbeta}.
+\clearpage
+\printglossary[title={Original glossary},style=list]
+\end{document}

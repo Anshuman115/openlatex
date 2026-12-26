@@ -1,0 +1,22 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,
+  BoldItalicFont=lmroman10-bolditalic.otf
+]
+\setsansfont{lmsans10-regular.otf}
+\setmonofont{lmmono10-regular.otf}
+\begin{document}
+\section*{Unicode authoring}
+UNICODE-ROMAN-347: café, naïve, façade, coöperate, résumé, Straße, æther, œuvre.
+
+\textbf{Bold marker BOLD-513.} \textit{Italic marker ITALIC-682.}
+
+{\sffamily UNICODE-SANS-456: Ångström and Łódź.}
+
+{\ttfamily UNICODE-MONO-789: café and naïve.}
+
+A composed café and a decomposed café remain distinct source byte sequences.
+\end{document}

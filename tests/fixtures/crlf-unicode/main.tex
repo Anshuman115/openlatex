@@ -1,0 +1,13 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\begin{document}
+\section*{CRLF and Unicode}
+CRLF-UNICODE-736: café, naïve, façade, résumé, Straße.
+
+% CRLF-SOURCE-KEEP-854: preserve every CRLF and the decomposed accent below.
+% Composed café and decomposed café occupy distinct source byte ranges.
+\textbf{CRLF-BOLD-275} stays beside \emph{Unicode emphasis}.
+\end{document}
