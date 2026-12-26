@@ -213,7 +213,7 @@ export function App() {
     if (!selected || !current) return;
     await settle();
     const next = await invoke<DocumentView>('edit_history', { token: selected.token, fileId: current.fileId, expectedRevision: accepted.current, redo });
-    acceptDocument(next); watchDurability(selected.token);
+    acceptDocument(next); watchDurability(selected.token); setNotice(redo ? 'Redone.' : 'Undone.');
   }
 
   async function replaceVisual(replacements: NodeReplacement[], group: string) {
@@ -246,9 +246,21 @@ export function App() {
   async function openPdf(file: SnapshotFile, selected = projectRef.current) {
     if (!selected) return;
     const bytes = await invoke<ArrayBuffer>('read_project_pdf', { token: selected.token, fileId: file.id });
-    setPdf({ id: `${selected.token}:${file.id}`, bytes: new Uint8Array(bytes), sourceRevision: null, configuration: file.path, stale: true });
+    setPdf({ id: `${selected.token}:${file.id}:${file.object}`, bytes: new Uint8Array(bytes), sourceRevision: null, configuration: file.path, stale: true });
     setPdfFile(file.id); setNotice(`Opened ${file.path} from the project folder. It may be older than the source.`);
   }
+
+  // A save can record files that another program added or rebuilt, such as a new PDF.
+  useEffect(() => {
+    const selected = projectRef.current;
+    if (!selected || !info || save.checkpoint === info.state.checkpoint) return;
+    void invoke<SessionInfo>('project_info', { token: selected.token }).then(async next => {
+      if (projectRef.current?.token !== selected.token || !mounted.current) return;
+      setInfo(next);
+      const built = next.files.find(file => file.id === pdfFile);
+      if (built && built.object !== info.files.find(file => file.id === pdfFile)?.object) await openPdf(built, selected);
+    }).catch(cause => { if (mounted.current) setError(errorMessage(cause)); });
+  }, [save.checkpoint]);
 
   async function savePdfCopy() {
     const selected = projectRef.current;

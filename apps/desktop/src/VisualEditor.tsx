@@ -28,8 +28,10 @@ const block = (tag: string, content: string, extra: Partial<NodeSpec> = {}): Nod
 const schema = new Schema({
   nodes: {
     doc: { content: 'block+' },
-    paragraph: block('p', 'inline*'),
+    // 'pre' keeps source line breaks when an edit is read back from the DOM; 'normal' would turn them into spaces.
+    paragraph: block('p', 'inline*', { whitespace: 'pre' }),
     heading: block('h2', 'inline*', {
+      whitespace: 'pre',
       attrs: { level: { default: 2 } },
       toDOM: node => [`h${node.attrs.level}`, 0],
     }),
@@ -37,13 +39,13 @@ const schema = new Schema({
     ordered_list: block('ol', 'list_item+'),
     list_item: { content: 'block+', toDOM: () => ['li', 0] },
     figure: block('figure', 'block+'),
-    caption: block('figcaption', 'inline*'),
+    caption: block('figcaption', 'inline*', { whitespace: 'pre' }),
     table: block('table', 'table_row+', { toDOM: () => ['table', { class: 'visual-table' }, ['tbody', 0]] }),
     table_row: { content: 'table_cell+', toDOM: () => ['tr', 0] },
     table_cell: { content: 'block+', isolating: true, toDOM: () => ['td', 0] },
     // `prefix` holds blank-line separators; it is not rendered.
     payload: {
-      inline: true, group: 'inline', content: 'text*',
+      inline: true, group: 'inline', content: 'text*', whitespace: 'pre',
       attrs: { key: {}, kind: {}, prefix: { default: '' } },
       toDOM: node => ['span', { 'data-visual-payload': node.attrs.key, class: `visual-payload visual-${node.attrs.kind}` }, 0],
     },
@@ -160,7 +162,9 @@ function forest(entries: Entry[], containers: Tree[], setupEnd: number, source: 
     if (setupEnd > 0 && n.source.start < setupEnd && n.source.end <= setupEnd) continue;
     // The closing delimiter of the document environment is structure, not content: the setup node represents it.
     if (setupEnd > 0 && n.kind === 'protected' && source.slice(n.source.start, n.source.end) === '\\end{document}') continue;
-    all.push({ start: n.source.start, end: n.source.end, contentStart: n.content.start, contentEnd: n.content.end, kind: n.kind, entry, children: [] });
+    all.push({ start: n.source.start, end: n.source.end, contentStart: n.content.start,
+      // A list item's own prose spans the whitespace after its trimmed content, so contain it by the full item.
+      contentEnd: n.kind === 'list_item' ? n.source.end : n.content.end, kind: n.kind, entry, children: [] });
   }
   all.sort((a, b) => a.start - b.start || b.end - a.end || Number(!a.entry) - Number(!b.entry));
   const roots: Tree[] = [];
