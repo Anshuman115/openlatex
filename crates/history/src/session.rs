@@ -646,9 +646,23 @@ impl Worker {
                 contents: &buffer.bytes,
             })
             .collect();
-        let number = self
+        let number = match self
             .history
-            .checkpoint_files(base.number, &changes, &self.actor, reason)?;
+            .checkpoint_files(base.number, &changes, &self.actor, reason)
+        {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                let loaded = base
+                    .files
+                    .iter()
+                    .filter(|file| self.buffers.contains_key(&file.id));
+                let Some(base) = record_external_change(&mut self.history, &base, loaded)? else {
+                    return Err(error);
+                };
+                self.history
+                    .checkpoint_files(base, &changes, &self.actor, reason)?
+            }
+            result => result?,
+        };
         self.history.revision(number)
     }
 
@@ -657,6 +671,31 @@ impl Worker {
             let _ = self.checkpoint(FlushReason::Close, false);
         }
     }
+}
+
+/// Records outside changes as their own version, as opening a project does, so that a new PDF or log file does
+/// not block saving. Returns `None` when a file loaded in this session changed: that is a real conflict.
+fn record_external_change<'a>(
+    history: &mut History,
+    base: &Revision,
+    loaded: impl Iterator<Item = &'a SnapshotFile> + Clone,
+) -> io::Result<Option<i64>> {
+    history.recover_pending()?;
+    for file in loaded.clone() {
+        if !history.matches_working_file(file)? {
+            return Ok(None);
+        }
+    }
+    let number = history.capture(&base.settings, "External change", None)?;
+    let captured = history.revision(number)?;
+    // A loaded file can still change between the check above and the capture.
+    let unchanged = loaded.clone().all(|file| {
+        captured
+            .files
+            .iter()
+            .any(|next| next.id == file.id && next.object == file.object)
+    });
+    Ok(unchanged.then_some(number))
 }
 
 fn lock(shared: &Mutex<Shared>) -> io::Result<MutexGuard<'_, Shared>> {

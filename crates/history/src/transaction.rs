@@ -314,6 +314,10 @@ impl History {
         Ok(())
     }
 
+    pub(super) fn matches_working_file(&self, file: &SnapshotFile) -> io::Result<bool> {
+        Ok(SnapshotEntry::File(file).matches(&self.working_state(&file.path)?))
+    }
+
     fn working_state(&self, path: &str) -> io::Result<EntryState> {
         match filesystem::open_entry(&self.root_directory, Path::new(path)) {
             Ok(mut file) => {

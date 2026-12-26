@@ -112,6 +112,35 @@ fn a_clean_buffer_cannot_claim_saved_after_an_external_change() {
 }
 
 #[test]
+fn an_unrelated_outside_change_becomes_its_own_version_and_does_not_block_saving() {
+    let project = tempdir().unwrap();
+    fs::write(project.path().join("main.tex"), "Original").unwrap();
+    fs::write(project.path().join("main.pdf"), "Old build").unwrap();
+    let session = EditingSession::create(project.path(), &settings(), "Ada").unwrap();
+    let files = session.files().unwrap();
+    let id = &files
+        .iter()
+        .find(|file| file.path == "main.tex")
+        .unwrap()
+        .id;
+    session.edit(id, 0, 0..8, "Edited").unwrap();
+    fs::write(project.path().join("main.pdf"), "New build").unwrap();
+    fs::write(project.path().join("main.log"), "Log").unwrap();
+    assert_eq!(session.flush(FlushReason::Save).unwrap(), 3);
+    assert!(session.state().unwrap().is_saved());
+    assert_eq!(
+        fs::read_to_string(project.path().join("main.tex")).unwrap(),
+        "Edited"
+    );
+    assert_eq!(
+        fs::read_to_string(project.path().join("main.pdf")).unwrap(),
+        "New build"
+    );
+    let files = session.files().unwrap();
+    assert!(files.iter().any(|file| file.path == "main.log"));
+}
+
+#[test]
 fn a_stale_edit_requires_display_reconciliation_before_it_can_be_saved() {
     let project = tempdir().unwrap();
     fs::write(project.path().join("main.tex"), "Original").unwrap();

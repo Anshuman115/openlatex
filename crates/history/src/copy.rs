@@ -411,18 +411,10 @@ fn require_active(cancel: Option<&AtomicBool>) -> io::Result<()> {
     Ok(())
 }
 
+#[derive(Default)]
 pub(super) struct StagedDirectories {
     pub(super) entries: Vec<(File, u32)>,
     pub(super) published: bool,
-}
-
-impl Default for StagedDirectories {
-    fn default() -> Self {
-        Self {
-            entries: Vec::new(),
-            published: false,
-        }
-    }
 }
 
 impl Drop for StagedDirectories {

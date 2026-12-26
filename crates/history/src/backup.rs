@@ -149,23 +149,24 @@ fn export_plan(staged: &super::copy::StagedSnapshot) -> io::Result<Vec<ExportEnt
     let database_size = fs::metadata(&database_path)?.len();
     let manifest_path = metadata.join("manifest.json");
     let manifest_size = fs::metadata(&manifest_path)?.len();
-    let mut entries = Vec::new();
-    entries.push(ExportEntry::directory(".openlatex".into(), 0o700));
-    entries.push(ExportEntry::directory(".openlatex/objects".into(), 0o700));
-    entries.push(ExportEntry::file(
-        ".openlatex/history.sqlite".into(),
-        0o600,
-        database_path,
-        None,
-        database_size,
-    ));
-    entries.push(ExportEntry::file(
-        ".openlatex/manifest.json".into(),
-        0o600,
-        manifest_path,
-        None,
-        manifest_size,
-    ));
+    let mut entries = vec![
+        ExportEntry::directory(".openlatex".into(), 0o700),
+        ExportEntry::directory(".openlatex/objects".into(), 0o700),
+        ExportEntry::file(
+            ".openlatex/history.sqlite".into(),
+            0o600,
+            database_path,
+            None,
+            database_size,
+        ),
+        ExportEntry::file(
+            ".openlatex/manifest.json".into(),
+            0o600,
+            manifest_path,
+            None,
+            manifest_size,
+        ),
+    ];
     for object in &staged.objects {
         let path = objects.join(object);
         entries.push(ExportEntry::file(
