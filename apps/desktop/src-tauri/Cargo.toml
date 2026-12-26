@@ -18,6 +18,13 @@ tauri-build.workspace = true
 
 [dependencies]
 openlatex-project = { path = "../../../crates/project" }
+openlatex-history = { path = "../../../crates/history" }
+openlatex-document = { path = "../../../crates/document" }
+getrandom = "=0.4.3"
+libc = "=0.2.191"
 serde.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

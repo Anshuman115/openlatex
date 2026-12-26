@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import licenseUrl from '../../../LICENSE?url';
 import thirdPartyUrl from '../../../THIRD_PARTY_NOTICES.txt?url';
+import editorNoticesUrl from '../EDITOR_THIRD_PARTY_NOTICES.txt?url';
 
 type NoticesState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; license: string; thirdParty: string };
+  | { status: 'ready'; license: string; thirdParty: string; editors: string };
 
 interface AboutDialogProps {
   returnFocusRef: RefObject<HTMLButtonElement | null>;
@@ -44,9 +45,10 @@ export function AboutDialog({ returnFocusRef, onClose }: AboutDialogProps) {
     void Promise.all([
       readLocalNotice(licenseUrl),
       readLocalNotice(thirdPartyUrl),
+      readLocalNotice(editorNoticesUrl),
     ]).then(
-      ([license, thirdParty]) => {
-        if (active) setNotices({ status: 'ready', license, thirdParty });
+      ([license, thirdParty, editors]) => {
+        if (active) setNotices({ status: 'ready', license, thirdParty, editors });
       },
       () => {
         if (active) setNotices({ status: 'error' });
@@ -85,12 +87,16 @@ export function AboutDialog({ returnFocusRef, onClose }: AboutDialogProps) {
         {notices.status === 'ready' && (
           <div className="license-documents">
             <details>
-              <summary>Application license — LICENSE</summary>
+              <summary>Application license: LICENSE</summary>
               <pre className="license-text">{notices.license}</pre>
             </details>
             <details>
               <summary>Third-party licenses: THIRD_PARTY_NOTICES.txt</summary>
               <pre className="license-text">{notices.thirdParty}</pre>
+            </details>
+            <details>
+              <summary>Editor and PDF component licenses: EDITOR_THIRD_PARTY_NOTICES.txt</summary>
+              <pre className="license-text">{notices.editors}</pre>
             </details>
           </div>
         )}

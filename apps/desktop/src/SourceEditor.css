@@ -1,0 +1,241 @@
+.source-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.source-editor .source-editor-mount {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.source-editor .source-editor-mount .cm-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.source-editor .source-editor-mount .cm-editor.cm-focused {
+  outline: none;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-scroller {
+  overflow: auto;
+  scrollbar-color: var(--border) var(--surface);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-content {
+  padding: 12px 0;
+  caret-color: var(--text);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-content:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-line {
+  padding: 0 16px 0 6px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-gutters {
+  color: var(--secondary);
+  background: var(--chrome);
+  border-right: 1px solid var(--border);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 32px;
+  padding: 0 8px 0 12px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-foldGutter .cm-gutterElement {
+  padding: 0 6px 0 2px;
+  color: var(--secondary);
+  cursor: pointer;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-foldGutter .cm-gutterElement:hover {
+  color: var(--text);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-activeLine {
+  background: var(--chrome);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-activeLineGutter {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-selectionBackground,
+.source-editor .source-editor-mount .cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--selection);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-content ::selection {
+  color: var(--text);
+  background: var(--selection);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-cursor,
+.source-editor .source-editor-mount .cm-editor .cm-dropCursor {
+  border-left: 2px solid var(--text);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-matchingBracket {
+  color: inherit;
+  background: var(--hover);
+  outline: 1px solid var(--accent);
+  border-radius: 2px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-nonmatchingBracket {
+  color: var(--error);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-env-match {
+  background: var(--hover);
+  border-radius: 2px;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-foldPlaceholder {
+  margin: 0 2px;
+  padding: 0 5px;
+  color: var(--secondary);
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-panels {
+  color: var(--text);
+  background: var(--chrome);
+  border-color: var(--border);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-panels-top {
+  border-bottom: 1px solid var(--border);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-search {
+  font-size: 0.9rem;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-search label {
+  color: var(--secondary);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-textfield {
+  padding: 3px 7px;
+  color: var(--text);
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-textfield:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-button {
+  min-height: 26px;
+  padding: 2px 9px;
+  color: var(--text);
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-button:hover {
+  background: var(--hover);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-searchMatch {
+  background: var(--selection);
+  outline: 1px solid var(--border);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-searchMatch.cm-searchMatch-selected {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-selectionMatch {
+  background: var(--hover);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-tooltip {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-tooltip-autocomplete > ul {
+  max-height: 18em;
+  font-family: inherit;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-tooltip-autocomplete > ul > li {
+  padding: 3px 10px;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  color: var(--text);
+  background: var(--selection);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-completionDetail {
+  margin-left: 8px;
+  color: var(--secondary);
+  font-style: normal;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-completionIcon {
+  display: none;
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-snippetField {
+  background: var(--selection);
+}
+
+.source-editor .source-editor-mount .cm-editor .cm-snippetFieldPosition {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin: 0 -1px -0.2em;
+  background: var(--accent);
+}
+
+.source-editor .source-editor-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
