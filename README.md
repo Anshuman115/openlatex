@@ -7,7 +7,7 @@
 
 Open a folder that holds a LaTeX project. Edit the source, read the PDF beside it, and go back to any saved version. The files stay where they are, as ordinary files. There is no account and no server.
 
-**This is an alpha. It does not compile LaTeX.** It shows PDFs that are already in the folder. See [known limits](#known-limits).
+**This is an alpha. It does not compile LaTeX.** It shows PDFs that are already in the folder.
 
 ![Source editor with the outline on the left and the project PDF on the right](docs/source.webp)
 
@@ -113,19 +113,6 @@ open target/release/bundle/macos/OpenLaTeX.app
 `tests/fixtures` holds sample LaTeX projects. `scripts/verify_fixtures.py` builds them with a TeX installation you provide. It is a developer tool and does not sandbox TeX, so run it only on these fixtures.
 
 A website at `openlatex.in` is [planned, not live](docs/DEPLOY.md).
-
-## Known limits
-
-- **No compiling.** TeX can run commands and read files, so OpenLaTeX will run it only inside a macOS sandbox. That sandbox and the TeX files to ship with it are not finished. The app has no button that runs TeX and no way around this.
-- The PDF can be older than the source. The app cannot tell.
-- No jump between a place in the PDF and its source, and no editing on the PDF page.
-- No new project, no file creating, renaming or deleting, and no import screen. Use Finder, then open the folder again.
-- Changes made by other programs appear at the next save that changes something, or when you open the folder again. That includes a PDF you rebuild with your own TeX tool.
-- If another program changes a file you have open in the editor, saving stops until you quit. There is no merge screen. Copy your new text somewhere first, then open the folder again.
-- Restore works on the text of the open file. For other files, export the old version as a ZIP.
-- Web links in a PDF are shown but not opened. There is no print button.
-- Apple silicon only. Not notarized. No automatic updates.
-- VoiceOver has not been tested.
 
 ## License
 
