@@ -1,63 +1,12 @@
 use super::{Worker, input_error, lock};
-use openlatex_document::{NodeKind, Projection, SourcePatch, project, utf16_to_utf8};
-use serde::{Deserialize, Serialize};
+use openlatex_document::{SourcePatch, utf16_to_utf8};
 use std::{collections::BTreeMap, io, ops::Range, time::Instant};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditOrigin {
     Source,
     Visual,
     Page,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct NodeEdit {
-    pub file_id: String,
-    pub expected_revision: u64,
-    pub source_hash: [u8; 32],
-    pub node_id: usize,
-    pub replacement: String,
-    pub origin: EditOrigin,
-    pub group: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct NodeReplacement {
-    pub node_id: usize,
-    pub replacement: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct NodeBatch {
-    pub file_id: String,
-    pub expected_revision: u64,
-    pub source_hash: [u8; 32],
-    pub replacements: Vec<NodeReplacement>,
-    pub origin: EditOrigin,
-    pub group: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormatRange {
-    pub node_id: usize,
-    pub from: usize,
-    pub to: usize,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormatEdit {
-    pub file_id: String,
-    pub expected_revision: u64,
-    pub source_hash: [u8; 32],
-    pub kind: NodeKind,
-    pub ranges: Vec<FormatRange>,
-    pub group: String,
 }
 
 pub(super) enum Action {
@@ -68,9 +17,6 @@ pub(super) enum Action {
         group: Option<String>,
         origin: EditOrigin,
     },
-    Node(NodeEdit),
-    Nodes(NodeBatch),
-    Format(FormatEdit),
     Undo,
     Redo,
 }
@@ -101,13 +47,6 @@ impl Journal {
 }
 
 impl Worker {
-    pub(super) fn projection(&mut self, id: &str) -> io::Result<Projection> {
-        let revision = self.accepted;
-        let buffer = self.load(id)?;
-        let source = std::str::from_utf8(&buffer.bytes).map_err(io::Error::other)?;
-        Ok(project(source, revision))
-    }
-
     pub(super) fn apply_action(
         &mut self,
         expected: u64,
@@ -154,56 +93,6 @@ impl Worker {
                     origin,
                 )?;
             }
-            Action::Node(edit) => {
-                let projection = self.projection(&edit.file_id)?;
-                if projection.source_hash != edit.source_hash {
-                    return Err(input_error(
-                        "The projected source changed. Refresh before editing.",
-                    ));
-                }
-                let patch = projection
-                    .edit_patch(edit.node_id, &edit.replacement)
-                    .map_err(io::Error::other)?;
-                self.apply_patch(edit.file_id, patch, Some(edit.group), edit.origin)?;
-            }
-            Action::Nodes(edit) => {
-                let projection = self.projection(&edit.file_id)?;
-                if projection.source_hash != edit.source_hash {
-                    return Err(input_error(
-                        "The projected source changed. Refresh before editing.",
-                    ));
-                }
-                let patches = edit
-                    .replacements
-                    .iter()
-                    .map(|replacement| {
-                        projection
-                            .edit_patch(replacement.node_id, &replacement.replacement)
-                            .map_err(io::Error::other)
-                    })
-                    .collect::<io::Result<Vec<_>>>()?;
-                self.apply_patches(edit.file_id, patches, Some(edit.group), edit.origin)?;
-            }
-            Action::Format(edit) => {
-                let projection = self.projection(&edit.file_id)?;
-                if projection.source_hash != edit.source_hash {
-                    return Err(input_error(
-                        "The projected source changed. Refresh before editing.",
-                    ));
-                }
-                let buffer = self.load(&edit.file_id)?;
-                let source = std::str::from_utf8(&buffer.bytes).map_err(io::Error::other)?;
-                let patches = edit
-                    .ranges
-                    .iter()
-                    .map(|range| {
-                        projection
-                            .format_patch(source, range.node_id, range.from..range.to, edit.kind)
-                            .map_err(io::Error::other)
-                    })
-                    .collect::<io::Result<Vec<_>>>()?;
-                self.apply_patches(edit.file_id, patches, Some(edit.group), EditOrigin::Visual)?;
-            }
             Action::Undo => self.replay(false)?,
             Action::Redo => self.replay(true)?,
         }
@@ -221,21 +110,6 @@ impl Worker {
         group: Option<String>,
         origin: EditOrigin,
     ) -> io::Result<()> {
-        self.apply_patches(id, vec![patch], group, origin)
-    }
-
-    fn apply_patches(
-        &mut self,
-        id: String,
-        mut patches: Vec<SourcePatch>,
-        group: Option<String>,
-        origin: EditOrigin,
-    ) -> io::Result<()> {
-        if patches.is_empty() || patches.len() > 256 {
-            return Err(input_error(
-                "An action must contain 1 to 256 source patches.",
-            ));
-        }
         if group.as_ref().is_some_and(|group| {
             group.is_empty() || group.len() > 128 || group.chars().any(char::is_control)
         }) {
@@ -243,50 +117,22 @@ impl Worker {
                 "An action group must contain 1 to 128 bytes without control characters.",
             ));
         }
-        patches.sort_unstable_by(|left, right| {
-            right
-                .span
-                .start
-                .cmp(&left.span.start)
-                .then_with(|| right.span.end.cmp(&left.span.end))
-        });
-        for pair in patches.windows(2) {
-            if pair[1].span.end > pair[0].span.start || pair[1].span.start == pair[0].span.start {
-                return Err(input_error(
-                    "Visual action targets overlap. Select independent literal regions.",
-                ));
-            }
-        }
         let buffer = self.load(&id)?;
-        let source = std::str::from_utf8(&buffer.bytes).map_err(io::Error::other)?;
-        let mut growth = 0usize;
-        for patch in &patches {
-            if patch.span.start > patch.span.end
-                || !source.is_char_boundary(patch.span.start)
-                || !source.is_char_boundary(patch.span.end)
-            {
-                return Err(input_error("A source patch has an invalid range."));
-            }
-            growth = growth
-                .checked_add(patch.replacement.len().saturating_sub(patch.span.len()))
-                .ok_or_else(|| input_error("The source action exceeds available memory."))?;
-        }
-        buffer.bytes.try_reserve(growth).map_err(io::Error::other)?;
-        let mut edits = Vec::new();
-        edits.try_reserve(patches.len()).map_err(io::Error::other)?;
-        for patch in patches {
-            let mut removed = Vec::new();
-            removed
-                .try_reserve(patch.span.len())
-                .map_err(io::Error::other)?;
-            removed.extend_from_slice(&buffer.bytes[patch.span.clone()]);
-            edits.push(AppliedEdit {
-                id: id.clone(),
-                start: patch.span.start,
-                removed,
-                inserted: patch.replacement.into_bytes(),
-            });
-        }
+        buffer
+            .bytes
+            .try_reserve(patch.replacement.len().saturating_sub(patch.span.len()))
+            .map_err(io::Error::other)?;
+        let mut removed = Vec::new();
+        removed
+            .try_reserve(patch.span.len())
+            .map_err(io::Error::other)?;
+        removed.extend_from_slice(&buffer.bytes[patch.span.clone()]);
+        let edit = AppliedEdit {
+            id: id.clone(),
+            start: patch.span.start,
+            removed,
+            inserted: patch.replacement.into_bytes(),
+        };
         let merge = self.journal.cursor == self.journal.groups.len()
             && group.is_some()
             && self
@@ -300,7 +146,7 @@ impl Worker {
                 .last_mut()
                 .expect("action group exists")
                 .edits
-                .try_reserve(edits.len())
+                .try_reserve(1)
                 .map_err(io::Error::other)?;
         } else {
             self.journal
@@ -313,12 +159,11 @@ impl Worker {
             .buffers
             .get_mut(&id)
             .expect("the patch buffer was validated");
-        for edit in &edits {
-            drop(buffer.bytes.splice(
-                edit.start..edit.start + edit.removed.len(),
-                edit.inserted.iter().copied(),
-            ));
-        }
+        drop(
+            buffer
+                .bytes
+                .splice(patch.span, edit.inserted.iter().copied()),
+        );
         buffer.dirty = true;
         if merge {
             self.journal
@@ -326,12 +171,12 @@ impl Worker {
                 .last_mut()
                 .expect("action group exists")
                 .edits
-                .extend(edits);
+                .push(edit);
         } else {
             self.journal.groups.push(Group {
                 id: group,
                 origin,
-                edits,
+                edits: vec![edit],
             });
         }
         self.journal.cursor = self.journal.groups.len();

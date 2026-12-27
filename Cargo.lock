@@ -2543,10 +2543,6 @@ dependencies = [
 [[package]]
 name = "openlatex-document"
 version = "0.1.0"
-dependencies = [
- "serde",
- "sha2",
-]
 
 [[package]]
 name = "openlatex-history"
@@ -2570,7 +2566,6 @@ version = "0.1.0"
 dependencies = [
  "flate2",
  "libc",
- "serde",
  "tempfile",
  "zip",
 ]

@@ -18,8 +18,7 @@ pub use backup::restore_backup_zip;
 pub use checkpoint::{CheckpointFile, FlushReason};
 pub use registry::SessionRegistry;
 pub use session::{
-    DocumentView, EditOrigin, EditingSession, FormatEdit, FormatRange, HistoricalPreview,
-    NodeBatch, NodeEdit, NodeReplacement, SaveState, SessionInfo,
+    DocumentView, EditOrigin, EditingSession, HistoricalPreview, SaveState, SessionInfo,
 };
 pub use timeline::{
     DirectoryChange, DirectoryVersion, FileChange, FileVersion, HistoricalFile, MAX_TIMELINE_LIMIT,
@@ -54,7 +53,7 @@ pub struct ProjectSettings {
     pub runtime: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SnapshotFile {
     pub id: String,
     pub path: String,
@@ -62,14 +61,14 @@ pub struct SnapshotFile {
     pub mode: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SnapshotDirectory {
     pub id: String,
     pub path: String,
     pub mode: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Revision {
     pub number: i64,
     pub actor: String,

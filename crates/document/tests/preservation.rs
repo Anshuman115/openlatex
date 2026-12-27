@@ -1,4 +1,27 @@
-use openlatex_document::{Document, NodeKind, utf8_to_utf16, utf16_to_utf8};
+use openlatex_document::{EditError, NodeKind, Projection, project, utf8_to_utf16, utf16_to_utf8};
+use std::ops::Range;
+
+struct Document(String);
+
+impl Document {
+    fn new(source: String) -> Self {
+        Self(source)
+    }
+    fn source(&self) -> &str {
+        &self.0
+    }
+    fn projection(&self) -> Projection {
+        project(&self.0, 0)
+    }
+    fn replace(&mut self, span: Range<usize>, replacement: &str) {
+        self.0.replace_range(span, replacement);
+    }
+    fn edit_node(&mut self, id: usize, replacement: &str) -> Result<(), EditError> {
+        let patch = self.projection().edit_patch(id, replacement)?;
+        self.replace(patch.span, &patch.replacement);
+        Ok(())
+    }
+}
 
 #[test]
 fn utf16_positions_convert_only_at_complete_unicode_scalar_boundaries() {
@@ -22,9 +45,7 @@ fn editing_a_heading_changes_only_its_payload_and_preserves_crlf_labels_and_macr
         .iter()
         .find(|node| node.kind == NodeKind::Heading)
         .unwrap();
-    document
-        .edit_node(projection.revision, heading.id, "New 20% & title")
-        .unwrap();
+    document.edit_node(heading.id, "New 20% & title").unwrap();
     assert_eq!(
         document.source(),
         "% exact preamble\r\n\\section{New 20\\% \\& title}\\label{sec:kept}\r\nThe   \\custom{UNCHANGED}   text.\r\n"
@@ -74,39 +95,8 @@ fn malformed_intermediate_source_is_preserved_without_guessing_an_argument_end()
         .iter()
         .find(|node| node.kind == NodeKind::Protected)
         .unwrap();
-    assert!(
-        document
-            .edit_node(projection.revision, protected.id, "Replacement")
-            .is_err()
-    );
+    assert!(document.edit_node(protected.id, "Replacement").is_err());
     assert_eq!(document.source(), source);
-}
-
-#[test]
-fn stale_projection_ids_cannot_edit_a_different_source_span() {
-    let mut document = Document::new("\\section{First}\n\\section{Second}\n".into());
-    let projection = document.projection();
-    let headings: Vec<_> = projection
-        .nodes
-        .iter()
-        .filter(|node| node.kind == NodeKind::Heading)
-        .collect();
-    document
-        .edit_node(
-            projection.revision,
-            headings[0].id,
-            "Much longer first title",
-        )
-        .unwrap();
-    assert!(
-        document
-            .edit_node(projection.revision, headings[1].id, "Wrong replacement")
-            .is_err()
-    );
-    assert_eq!(
-        document.source(),
-        "\\section{Much longer first title}\n\\section{Second}\n"
-    );
 }
 
 #[test]
@@ -148,9 +138,7 @@ fn table_cell_edits_preserve_alignment_separators_and_other_cells() {
             node.kind == NodeKind::TableCell && &document.source()[node.content.clone()] == "12"
         })
         .unwrap();
-    document
-        .edit_node(projection.revision, cell.id, "15 & 20")
-        .unwrap();
+    document.edit_node(cell.id, "15 & 20").unwrap();
     assert_eq!(
         document.source(),
         "\\begin{tabular}{lr}\n Red & 15 \\& 20 \\\\\n Blue & 24\n\\end{tabular}"
@@ -166,9 +154,7 @@ fn math_and_reference_controls_keep_their_distinct_source_semantics() {
         .iter()
         .find(|node| node.kind == NodeKind::DisplayMath)
         .unwrap();
-    document
-        .edit_node(projection.revision, math.id, "E = \\frac{p^2}{2m}")
-        .unwrap();
+    document.edit_node(math.id, "E = \\frac{p^2}{2m}").unwrap();
     assert!(document.source().contains("\\label{eq:kept}"));
     assert!(document.source().contains("E = \\frac{p^2}{2m}"));
     let projection = document.projection();
@@ -179,7 +165,7 @@ fn math_and_reference_controls_keep_their_distinct_source_semantics() {
         .unwrap();
     assert!(
         document
-            .edit_node(projection.revision, reference.id, "bad}\\input{private")
+            .edit_node(reference.id, "bad}\\input{private")
             .is_err()
     );
     assert!(document.source().contains("\\ref{eq:kept}"));
@@ -272,9 +258,7 @@ fn short_caption_braces_do_not_prematurely_end_optional_arguments() {
         .iter()
         .find(|node| node.kind == NodeKind::Caption)
         .unwrap();
-    document
-        .edit_node(projection.revision, caption.id, "New title")
-        .unwrap();
+    document.edit_node(caption.id, "New title").unwrap();
     assert_eq!(document.source(), "\\caption[Short {]} title]{New title}");
 }
 
@@ -288,9 +272,7 @@ fn literal_backslashes_carets_and_tildes_remain_editable_after_reprojection() {
         .iter()
         .find(|node| node.kind == NodeKind::Prose && node.editable)
         .unwrap();
-    document
-        .edit_node(projection.revision, prose.id, value)
-        .unwrap();
+    document.edit_node(prose.id, value).unwrap();
     let projected = document.projection();
     assert!(
         projected
@@ -311,18 +293,14 @@ fn deleting_the_last_prose_keeps_an_exact_empty_insertion_target() {
         .iter()
         .find(|node| node.kind == NodeKind::Prose && node.editable)
         .unwrap();
-    document
-        .edit_node(projection.revision, prose.id, "")
-        .unwrap();
+    document.edit_node(prose.id, "").unwrap();
     let empty = document.projection();
     let anchor = empty
         .nodes
         .iter()
         .find(|node| node.kind == NodeKind::Prose && node.editable && node.content == (0..0))
         .unwrap();
-    document
-        .edit_node(empty.revision, anchor.id, "Continued prose")
-        .unwrap();
+    document.edit_node(anchor.id, "Continued prose").unwrap();
     assert_eq!(document.source(), "Continued prose");
 }
 
@@ -363,7 +341,7 @@ fn formatting_a_decoded_literal_selection_wraps_only_its_exact_source_bytes() {
         .format_patch(source, prose.id, 1..5, NodeKind::Strong)
         .unwrap();
     let mut changed = Document::new(source.into());
-    changed.replace(0, patch.span, &patch.replacement).unwrap();
+    changed.replace(patch.span, &patch.replacement);
     assert_eq!(
         changed.source(),
         "A\\textbf{\\%😀 }café and \\custom{kept}."
@@ -383,6 +361,6 @@ fn removing_emphasis_from_part_of_a_payload_preserves_the_other_styled_bytes() {
         .format_patch(source, emphasis.id, 4..7, NodeKind::Emphasis)
         .unwrap();
     let mut changed = Document::new(source.into());
-    changed.replace(0, patch.span, &patch.replacement).unwrap();
+    changed.replace(patch.span, &patch.replacement);
     assert_eq!(changed.source(), "\\emph{one }two\\emph{ three}");
 }

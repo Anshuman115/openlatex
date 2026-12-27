@@ -3,19 +3,14 @@ use crate::{
     HistoricalFile, ProjectSettings, RevisionComparison, SnapshotFile, TimelinePage, TimelineQuery,
 };
 use openlatex_document::{Projection, project};
-use serde::Serialize;
 use std::{io, path::PathBuf, sync::atomic::AtomicBool};
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct SessionInfo {
     pub files: Vec<SnapshotFile>,
     pub settings: ProjectSettings,
     pub state: SaveState,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct DocumentView {
     pub file_id: String,
     pub source: String,
@@ -23,8 +18,6 @@ pub struct DocumentView {
     pub state: SaveState,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct HistoricalPreview {
     pub file: HistoricalFile,
     pub bytes: Vec<u8>,

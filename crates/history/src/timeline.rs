@@ -3,7 +3,6 @@ use super::{
     database_error, invalid_data, is_hex, validate_path,
 };
 use rusqlite::{OptionalExtension, Row, params};
-use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     io::{self, Read},
@@ -13,24 +12,17 @@ pub const MAX_TIMELINE_LIMIT: u32 = 200;
 
 /// Read-only timeline request. A cursor is the last revision number already returned, so the next
 /// page continues strictly below it and paging neither repeats nor skips a revision.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimelineQuery {
     pub limit: u32,
-    #[serde(default)]
     pub cursor: Option<i64>,
-    #[serde(default)]
     pub actor: Option<String>,
-    #[serde(default)]
     pub event_type: Option<String>,
-    #[serde(default)]
     pub label: Option<String>,
-    #[serde(default)]
     pub file_id: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimelineEntry {
     pub number: i64,
     pub actor: String,
@@ -39,15 +31,13 @@ pub struct TimelineEntry {
     pub event_type: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimelinePage {
     pub entries: Vec<TimelineEntry>,
     pub next_cursor: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedCheckpoint {
     pub number: i64,
     pub actor: String,
@@ -56,8 +46,7 @@ pub struct NamedCheckpoint {
     pub event_type: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoricalFile {
     pub revision: i64,
     pub id: String,
@@ -68,8 +57,7 @@ pub struct HistoricalFile {
 
 /// Metadata for one side of a file comparison. No textual difference is synthesized; exact bytes
 /// are read through the stable identity with [`History::read_file_version`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileVersion {
     pub path: String,
     pub object: String,
@@ -79,8 +67,7 @@ pub struct FileVersion {
 
 /// File changes are matched by stable identity only. A file the application never tracked across a
 /// path change therefore appears as an addition and a removal instead of a guessed rename.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileChange {
     pub id: String,
     pub before: Option<FileVersion>,
@@ -90,15 +77,13 @@ pub struct FileChange {
     pub mode_changed: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectoryVersion {
     pub path: String,
     pub mode: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectoryChange {
     pub id: String,
     pub before: Option<DirectoryVersion>,
@@ -107,15 +92,13 @@ pub struct DirectoryChange {
     pub mode_changed: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SettingsChange {
     pub before: ProjectSettings,
     pub after: ProjectSettings,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RevisionComparison {
     pub from: i64,
     pub to: i64,

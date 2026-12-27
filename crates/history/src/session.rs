@@ -4,12 +4,10 @@ pub use query::{DocumentView, HistoricalPreview, SessionInfo};
 
 mod undo;
 
-use openlatex_document::Projection;
+pub use undo::EditOrigin;
 use undo::{Action, Journal};
-pub use undo::{EditOrigin, FormatEdit, FormatRange, NodeBatch, NodeEdit, NodeReplacement};
 
 use crate::{CheckpointFile, FlushReason, History, ProjectSettings, Revision, SnapshotFile};
-use serde::Serialize;
 use std::{
     collections::BTreeMap,
     io,
@@ -28,8 +26,7 @@ const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(1);
 
 type Reply<T> = SyncSender<io::Result<T>>;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SaveState {
     pub visible_revision: u64,
     pub accepted_revision: u64,
@@ -63,7 +60,6 @@ struct Shared {
 enum Command {
     Read(String, Reply<String>),
     Select(String, Reply<String>),
-    Projection(String, Reply<Projection>),
     Query(Query),
     Edit {
         expected: u64,
@@ -218,22 +214,6 @@ impl EditingSession {
                 origin,
             },
         )
-    }
-
-    pub fn projection(&self, id: &str) -> io::Result<Projection> {
-        self.request(|reply| Command::Projection(id.to_owned(), reply))
-    }
-
-    pub fn edit_node(&self, edit: NodeEdit) -> io::Result<u64> {
-        self.submit(edit.expected_revision, Action::Node(edit))
-    }
-
-    pub fn edit_nodes(&self, edit: NodeBatch) -> io::Result<u64> {
-        self.submit(edit.expected_revision, Action::Nodes(edit))
-    }
-
-    pub fn format_visual(&self, edit: FormatEdit) -> io::Result<u64> {
-        self.submit(edit.expected_revision, Action::Format(edit))
     }
 
     pub fn undo(&self, expected: u64) -> io::Result<u64> {
@@ -452,9 +432,6 @@ impl Worker {
                     let _ = reply.send(self.select(&id));
                 }
                 Command::Query(query) => self.query(query),
-                Command::Projection(id, reply) => {
-                    let _ = reply.send(self.projection(&id));
-                }
                 Command::Edit {
                     expected,
                     generation,

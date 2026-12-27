@@ -1,6 +1,5 @@
 use super::{History, Revision, database_error, invalid_data, new_identity};
 use rusqlite::params;
-use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -15,7 +14,7 @@ pub struct CheckpointFile<'a> {
     pub contents: &'a [u8],
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FlushReason {
     Automatic,
     Save,
