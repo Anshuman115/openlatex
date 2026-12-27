@@ -71,9 +71,9 @@ export function AboutDialog({ returnFocusRef, onClose }: AboutDialogProps) {
         <button ref={closeButton} type="button" onClick={onClose}>Close</button>
       </header>
       <div className="dialog-content" tabIndex={0} role="region" aria-label="About and license documents">
-        <p id="about-description">OpenLaTeX is free software. Original application code is licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only).</p>
-        <p>Copyright © 2026 OpenLaTeX contributors.</p>
-        <p>You may use, modify, and redistribute it under that license. Redistribution requires preserving applicable notices, providing the license, and making Corresponding Source available as required. Modified network-interactive versions must offer their users the Corresponding Source as specified by the license.</p>
+        <p id="about-description">OpenLaTeX is free software. Original application code is licensed under the MIT License.</p>
+        <p>Copyright © 2026 Anshuman Tripathy.</p>
+        <p>You may use, modify, and redistribute it. Copies must keep the copyright notice and the license text.</p>
         <p><strong>No warranty.</strong> This software is provided without warranty, including the implied warranties of merchantability or fitness for a particular purpose, to the extent permitted by law. The full license below governs.</p>
         <p>Third-party components retain their own licenses and notices. The complete documents below are bundled locally; viewing them does not contact an external service.</p>
 

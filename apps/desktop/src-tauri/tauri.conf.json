@@ -30,7 +30,7 @@
     "active": true,
     "targets": ["app"],
     "category": "Productivity",
-    "copyright": "OpenLaTeX contributors, AGPL-3.0-only",
+    "copyright": "Copyright (c) 2026 Anshuman Tripathy, MIT License",
     "icon": ["icons/icon.png"],
     "macOS": { "signingIdentity": "-" }
   }

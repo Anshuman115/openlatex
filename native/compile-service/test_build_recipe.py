@@ -27,7 +27,7 @@ class RuntimeInventoryTests(unittest.TestCase):
         (self.runtime / "fonts/fonts.conf").write_bytes(b"test fixture configuration")
         self.manifest = {
             "schemaVersion": 1, "runtimeId": "fixture-runtime", "architecture": "arm64", "approved": True,
-            "components": [{"name": name, "version": "fixture-1", "license": "AGPL-3.0-only", "sourceSha256": "a" * 64} for name in sorted(RECIPE.REQUIRED_COMPONENTS)],
+            "components": [{"name": name, "version": "fixture-1", "license": "MIT", "sourceSha256": "a" * 64} for name in sorted(RECIPE.REQUIRED_COMPONENTS)],
             "files": [{"path": path.relative_to(self.runtime).as_posix(), "size": path.stat().st_size, "sha256": RECIPE.digest(path)} for path in sorted(self.runtime.rglob("*")) if path.is_file()],
         }
         self.save()

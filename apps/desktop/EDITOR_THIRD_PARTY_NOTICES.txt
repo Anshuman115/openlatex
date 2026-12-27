@@ -1,6 +1,6 @@
 # Third-party notices: editor and PDF components
 
-OpenLaTeX original application code is licensed under AGPL-3.0-only. The components below keep their own
+OpenLaTeX original application code is licensed under the MIT License. The components below keep their own
 licenses; the application license does not replace them.
 
 ## npm components

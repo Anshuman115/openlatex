@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "status": "authored-not-compiled",
   "rootBase": "tests/fixtures",
   "workflowPolicy": {
@@ -14,7 +14,7 @@
     "success": "Every workflow step exits zero; final PDF satisfies page and text expectations; final logs have no undefined references or citations.",
     "failure": "The first engine step exits nonzero and its combined output/log matches every buildErrors pattern. No PDF assertion applies.",
     "executionBoundary": "container-only fixtures must not execute outside the approved containment environment.",
-    "licenseScope": "All checked-in fixture sources and the original TikZ asset are AGPL-3.0-only. TeX engines, packages, and runtime Latin Modern fonts retain their own licenses and notices; none are redistributed here."
+    "licenseScope": "All checked-in fixture sources and the original TikZ asset are MIT. TeX engines, packages, and runtime Latin Modern fonts retain their own licenses and notices; none are redistributed here."
   },
   "assertionPolicy": {
     "pdfTextExtraction": [
@@ -119,7 +119,7 @@
       "id": "multi-file-original",
       "root": "multi-file",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -218,7 +218,7 @@
       "id": "canonical-article",
       "root": "canonical-article",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -355,7 +355,7 @@
         {
           "path": "assets/orbit.tex",
           "kind": "original-tikz-vector-source",
-          "license": "AGPL-3.0-only",
+          "license": "MIT",
           "origin": "Authored for OpenLaTeX; no third-party imagery."
         }
       ]
@@ -364,7 +364,7 @@
       "id": "biblatex-biber",
       "root": "biblatex-biber",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -459,7 +459,7 @@
       "id": "makeindex",
       "root": "makeindex",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -565,7 +565,7 @@
       "id": "glossaries",
       "root": "glossaries",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -671,7 +671,7 @@
       "id": "unicode-latin-modern",
       "root": "unicode-fonts",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "xelatex",
         "lualatex"
@@ -765,7 +765,7 @@
       "id": "repeated-text",
       "root": "repeated-text",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -856,7 +856,7 @@
       "id": "unknown-defined-constructs",
       "root": "unknown-constructs",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -942,7 +942,7 @@
       "id": "crlf-unicode",
       "root": "crlf-unicode",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -1027,7 +1027,7 @@
       "id": "undefined-command",
       "root": "undefined-command",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -1078,7 +1078,7 @@
       "id": "undefined-environment",
       "root": "undefined-environment",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -1129,7 +1129,7 @@
       "id": "malformed-partial",
       "root": "malformed-partial",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -1181,7 +1181,7 @@
       "id": "malformed-environment",
       "root": "malformed-environment",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -1233,7 +1233,7 @@
       "id": "two-hundred-pages",
       "root": "two-hundred-pages",
       "entry": "main.tex",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [
         "pdflatex",
         "xelatex",
@@ -3287,7 +3287,7 @@
       "id": "ten-thousand-lines",
       "root": "ten-thousand-lines",
       "entry": "source.txt",
-      "license": "AGPL-3.0-only",
+      "license": "MIT",
       "engines": [],
       "engineIndependent": true,
       "compilePolicy": "never",

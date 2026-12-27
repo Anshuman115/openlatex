@@ -1,6 +1,6 @@
 # Third-party notices
 
-OpenLaTeX original application code is licensed under AGPL-3.0-only. Dependencies retain their upstream licenses; the application license does not replace them.
+OpenLaTeX original application code is licensed under the MIT License. Dependencies retain their upstream licenses; the application license does not replace them.
 
 ## Scope
 
@@ -8,7 +8,7 @@ This inventory covers the resolved initial desktop dependencies for macOS Apple 
 
 ## Source and redistribution
 
-Retain the notices below when distributing covered components. Versioned source archives are linked per package; their integrity is recorded by the corresponding Cargo and npm lockfiles. Preserve original MPL-covered files under MPL terms when distributing a larger AGPL work and provide their exact source. Release qualification must retain the required complete corresponding sources and build materials, not rely only on moving upstream homepages.
+Retain the notices below when distributing covered components. Versioned source archives are linked per package; their integrity is recorded by the corresponding Cargo and npm lockfiles. Preserve original MPL-covered files under MPL terms when distributing a larger work and provide their exact source. Release qualification must retain the required complete corresponding sources and build materials, not rely only on moving upstream homepages.
 
 The objc2-family upstream license notes identify Apple-SDK-derived bindings. Their original declarations and SDK notice are retained below; the platform SDK terms also apply and must be reviewed for the actual distribution. macOS supplies WKWebView; this app does not redistribute the system WebKit engine.
 

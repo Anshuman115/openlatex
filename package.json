@@ -2,7 +2,7 @@
   "name": "openlatex",
   "version": "0.1.0",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "workspaces": ["apps/desktop"],
   "engines": { "node": ">=24.22.0 <25" },

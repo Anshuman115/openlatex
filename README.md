@@ -116,4 +116,4 @@ A website at `openlatex.in` is [planned, not live](docs/DEPLOY.md).
 
 ## License
 
-The code is [AGPL-3.0-only](LICENSE). Libraries and fonts keep their own licences: see [third-party notices](THIRD_PARTY_NOTICES.txt) and [editor and PDF notices](apps/desktop/EDITOR_THIRD_PARTY_NOTICES.txt). The app shows all of them under About & licenses.
+The code is under the [MIT License](LICENSE). Libraries and fonts keep their own licences: see [third-party notices](THIRD_PARTY_NOTICES.txt) and [editor and PDF notices](apps/desktop/EDITOR_THIRD_PARTY_NOTICES.txt). The app shows all of them under About & licenses.
