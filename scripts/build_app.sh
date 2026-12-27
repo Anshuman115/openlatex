@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-version="0.1.0-alpha.1"
+version="0.1.0"
 app="target/bundle/OpenLaTeX.app"
 
 cargo build --release --locked -p openlatex-desktop

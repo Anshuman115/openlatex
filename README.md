@@ -2,12 +2,12 @@
 <h1 align="center">OpenLaTeX</h1>
 <p align="center">A LaTeX editor for macOS that works on your own folders and keeps their history.</p>
 <p align="center">
-  <a href="https://github.com/Anshuman115/openlatex/releases"><b>Download the alpha for Apple silicon Macs</b></a>
+  <a href="https://github.com/Anshuman115/openlatex/releases/latest"><b>Download version 0.1.0 for Apple silicon Macs</b></a>
 </p>
 
 Open a folder that holds a LaTeX project. Edit the source, read the PDF beside it, and go back to any saved version. The files stay where they are, as ordinary files. There is no account and no server.
 
-**This is an alpha. It does not compile LaTeX.** It shows PDFs that are already in the folder.
+**Version 0.1.0 does not compile LaTeX.** It shows PDFs that are already in the folder.
 
 ![Source editor with the outline on the left and the project PDF on the right](docs/source.webp)
 
@@ -18,7 +18,7 @@ The screenshots show an invented sample project. Its PDF was made with a separat
 ## What it does
 
 - **Source editor.** Highlighting, completion, folding, search and replace, line numbers and tabs. It saves by itself about two seconds after a change.
-- **Visual editor.** Headings, paragraphs, bold, italic, lists, table cells, captions and formulas as a page you can type in. It changes only the text you touch. Anything it does not understand stays locked, with a way to the source.
+- **Visual editor.** Headings, paragraphs, bold, italic, lists, table cells and captions as a page you can type in. Formulas appear as LaTeX that you click to edit. It changes only the text you touch. Anything it does not understand stays locked, with a way to the source.
 - **One undo.** Source and Visual share the same undo and redo.
 - **PDF reader.** Page navigation, zoom, search, links inside the document, copying text and saving a copy.
 - **History.** Every save is a version. Name one, filter the list, see which files changed, read the old text, and restore the text of the open file.
@@ -30,12 +30,12 @@ The screenshots show an invented sample project. Its PDF was made with a separat
 
 You need a Mac with Apple silicon.
 
-1. Download `OpenLaTeX-0.1.0-alpha.1-macos-arm64.zip` from the [release page](https://github.com/Anshuman115/openlatex/releases) and unpack it.
-2. Move `OpenLaTeX.app` to Applications.
-3. Open it. macOS blocks it, because the app is not signed by a registered developer and not notarized.
+1. Download `OpenLaTeX-0.1.0-macos-arm64.dmg` from the [release page](https://github.com/Anshuman115/openlatex/releases/latest) and open it.
+2. Drag `OpenLaTeX` to Applications.
+3. Open it from Applications. macOS blocks it, because the app is not signed by a registered developer and not notarized.
 4. Go to System Settings, Privacy & Security, scroll down and choose Open Anyway.
 
-To check the download, compare `shasum -a 256` of the ZIP with `SHA256SUMS.txt` on the same page.
+To check the download, compare `shasum -a 256` of the DMG with `SHA256SUMS.txt` on the same page.
 
 Try it on a copy of a project first.
 
