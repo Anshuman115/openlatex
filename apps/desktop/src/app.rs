@@ -1128,7 +1128,7 @@ impl App {
             }
             ui.add_space(8.0);
             ui.label(
-                RichText::new("Alpha version. It edits source and shows PDFs that are already in the folder. It does not compile LaTeX yet.")
+                RichText::new("This version edits source and shows PDFs that are already in the folder. It does not compile LaTeX yet.")
                     .color(palette.secondary),
             );
         });
