@@ -5,7 +5,6 @@
 //! so an existing project is never replaced, a failed import leaves no partial project behind,
 //! and entries can never be written outside the new project folder.
 
-use serde::Serialize;
 use std::{io, path::Path, sync::atomic::AtomicBool};
 
 /// Ceilings that bound what a single import may create.
@@ -39,8 +38,7 @@ impl Default for ImportLimits {
 }
 
 /// Result of a completed import.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug)]
 pub struct ImportReport {
     /// Number of regular files written.
     pub files: u64,

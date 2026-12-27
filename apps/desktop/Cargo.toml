@@ -1,0 +1,30 @@
+[package]
+name = "openlatex-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "openlatex"
+path = "src/main.rs"
+
+[dependencies]
+openlatex-project = { path = "../../crates/project" }
+openlatex-history = { path = "../../crates/history" }
+openlatex-document = { path = "../../crates/document" }
+eframe = "=0.38.1"
+getrandom = "=0.4.3"
+hayro = "=0.10.0"
+libc = "=0.2.191"
+pollster = "=1.0.3"
+rfd = "=0.18.0"
+regex = "=1.13.2"
+unicode-segmentation = "=1.13.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = { version = "=0.30.13", default-features = false }
+
+[dev-dependencies]
+egui_kittest = { version = "=0.38.1", features = ["eframe"] }
+tempfile.workspace = true

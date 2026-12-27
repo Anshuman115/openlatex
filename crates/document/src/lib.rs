@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::{fmt, ops::Range};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,8 +35,7 @@ pub fn utf8_to_utf16(text: &str, offset: usize) -> Result<usize, EditError> {
     Ok(text[..offset].encode_utf16().count())
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NodeKind {
     Prose,
     Heading,
@@ -57,7 +54,7 @@ pub enum NodeKind {
     Protected,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Node {
     pub id: usize,
     pub kind: NodeKind,
@@ -67,8 +64,7 @@ pub struct Node {
     pub text: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenKind {
     Text,
     Command,
@@ -80,17 +76,15 @@ pub enum TokenKind {
     Special,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Token {
     pub kind: TokenKind,
     pub span: Range<usize>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct Projection {
     pub revision: u64,
-    pub source_hash: [u8; 32],
     pub nodes: Vec<Node>,
     pub tokens: Vec<Token>,
 }
@@ -110,7 +104,6 @@ pub fn project(source: &str, revision: u64) -> Projection {
     parser.region(0..source.len(), false);
     Projection {
         revision,
-        source_hash: Sha256::digest(source.as_bytes()).into(),
         nodes: parser.nodes,
         tokens: tokenize(source),
     }
@@ -236,75 +229,6 @@ impl Projection {
             span: node.content.start + from..node.content.start + to,
             replacement,
         })
-    }
-}
-
-pub struct Document {
-    source: String,
-    revision: u64,
-}
-
-impl Document {
-    pub fn new(source: String) -> Self {
-        Self {
-            source,
-            revision: 0,
-        }
-    }
-    pub fn source(&self) -> &str {
-        &self.source
-    }
-    pub fn revision(&self) -> u64 {
-        self.revision
-    }
-    pub fn source_hash(&self) -> [u8; 32] {
-        Sha256::digest(self.source.as_bytes()).into()
-    }
-
-    pub fn projection(&self) -> Projection {
-        project(&self.source, self.revision)
-    }
-
-    pub fn edit_node(
-        &mut self,
-        expected: u64,
-        id: usize,
-        replacement: &str,
-    ) -> Result<(), EditError> {
-        if self.revision != expected {
-            return Err(EditError(
-                "The projection is stale. Refresh before editing.",
-            ));
-        }
-        let patch = self.projection().edit_patch(id, replacement)?;
-        self.replace(expected, patch.span, &patch.replacement)
-    }
-
-    pub fn replace(
-        &mut self,
-        expected: u64,
-        span: Range<usize>,
-        replacement: &str,
-    ) -> Result<(), EditError> {
-        if self.revision != expected {
-            return Err(EditError("The source revision is stale."));
-        }
-        if span.start > span.end
-            || !self.source.is_char_boundary(span.start)
-            || !self.source.is_char_boundary(span.end)
-        {
-            return Err(EditError("The source range is invalid."));
-        }
-        let next = self
-            .revision
-            .checked_add(1)
-            .ok_or(EditError("The revision counter is exhausted."))?;
-        self.source
-            .try_reserve(replacement.len().saturating_sub(span.len()))
-            .map_err(|_| EditError("The edit exceeds available memory."))?;
-        self.source.replace_range(span, replacement);
-        self.revision = next;
-        Ok(())
     }
 }
 

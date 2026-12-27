@@ -88,47 +88,6 @@ fn creating_a_file_and_folder_records_revisions_that_reopen_unchanged() {
 }
 
 #[test]
-fn tree_changes_deserialize_from_camel_case_kind_and_fields() {
-    let change: TreeChange = serde_json::from_str(
-        r#"{"kind":"createFile","path":"notes.tex","contents":[65,66],"mode":420}"#,
-    )
-    .unwrap();
-    assert_eq!(
-        change,
-        TreeChange::CreateFile {
-            path: "notes.tex".into(),
-            contents: vec![65, 66],
-            mode: 420,
-        }
-    );
-    let change: TreeChange = serde_json::from_str(
-        r#"{"kind":"rename","fileOrDirectoryId":"00112233445566778899aabbccddeeff","destination":"chapters/notes.tex"}"#,
-    )
-    .unwrap();
-    assert_eq!(
-        change,
-        TreeChange::Rename {
-            file_or_directory_id: "00112233445566778899aabbccddeeff".into(),
-            destination: "chapters/notes.tex".into(),
-        }
-    );
-    let change: TreeChange = serde_json::from_str(
-        r#"{"kind":"setSettings","settings":{"rootFile":"main.tex","engine":"xelatex","runtime":"fixture-2026"}}"#,
-    )
-    .unwrap();
-    assert_eq!(
-        change,
-        TreeChange::SetSettings {
-            settings: ProjectSettings {
-                root_file: "main.tex".into(),
-                engine: "xelatex".into(),
-                runtime: "fixture-2026".into(),
-            },
-        }
-    );
-}
-
-#[test]
 fn renaming_a_file_keeps_its_identity_and_leaves_source_references_alone() {
     let project = tempdir().unwrap();
     fs::create_dir(project.path().join("chapters")).unwrap();

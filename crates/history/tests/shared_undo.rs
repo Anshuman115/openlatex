@@ -1,5 +1,4 @@
-use openlatex_document::NodeKind;
-use openlatex_history::{EditOrigin, EditingSession, FlushReason, NodeEdit, ProjectSettings};
+use openlatex_history::{EditOrigin, EditingSession, FlushReason, ProjectSettings};
 use std::fs;
 use tempfile::tempdir;
 
@@ -21,22 +20,15 @@ fn page_origin_edit_is_undone_and_redone_by_the_same_session_as_source() {
     .unwrap();
     let session = EditingSession::create(root.path(), &settings(), "Ada").unwrap();
     let id = session.files().unwrap().remove(0).id;
-    let projection = session.projection(&id).unwrap();
-    let node = projection
-        .nodes
-        .iter()
-        .find(|node| node.kind == NodeKind::Heading)
-        .unwrap();
     let accepted = session
-        .edit_node(NodeEdit {
-            file_id: id.clone(),
-            expected_revision: projection.revision,
-            source_hash: projection.source_hash,
-            node_id: node.id,
-            replacement: "New 20% & title".into(),
-            origin: EditOrigin::Page,
-            group: "page:window1:1".into(),
-        })
+        .edit_grouped(
+            &id,
+            0,
+            9..18,
+            "New 20\\% \\& title",
+            "page:window1:1",
+            EditOrigin::Page,
+        )
         .unwrap();
     assert_eq!(
         session.read_file(&id).unwrap(),
@@ -117,29 +109,15 @@ fn grouped_typing_and_multifile_changes_have_one_inverse_action() {
 }
 
 #[test]
-fn stale_projected_target_cannot_mutate_a_new_file_state() {
+fn a_stale_visual_edit_cannot_mutate_a_new_file_state() {
     let root = tempdir().unwrap();
     fs::write(root.path().join("main.tex"), "\\section{Title}").unwrap();
     let session = EditingSession::create(root.path(), &settings(), "Ada").unwrap();
     let id = session.files().unwrap().remove(0).id;
-    let projection = session.projection(&id).unwrap();
-    let node = projection
-        .nodes
-        .iter()
-        .find(|node| node.kind == NodeKind::Heading)
-        .unwrap();
     let accepted = session.edit(&id, 0, 0..0, "Prefix ").unwrap();
     assert!(
         session
-            .edit_node(NodeEdit {
-                file_id: id.clone(),
-                expected_revision: accepted,
-                source_hash: projection.source_hash,
-                node_id: node.id,
-                replacement: "Wrong span".into(),
-                origin: EditOrigin::Visual,
-                group: "visual:1".into()
-            })
+            .edit_grouped(&id, 0, 9..14, "Wrong span", "visual:1", EditOrigin::Visual)
             .is_err()
     );
     assert_eq!(session.read_file(&id).unwrap(), "Prefix \\section{Title}");
@@ -164,70 +142,4 @@ fn a_new_source_edit_after_undo_discards_only_the_redo_branch() {
     session.reconcile_visible(branch).unwrap();
     session.undo(branch).unwrap();
     assert_eq!(session.read_file(&id).unwrap(), "First");
-}
-
-#[test]
-fn visual_replacement_batch_is_atomic_and_undoes_as_one_user_action() {
-    use openlatex_history::{NodeBatch, NodeReplacement};
-    let root = tempdir().unwrap();
-    let original = "\\section{First}\r\nPlain text.\r\n";
-    fs::write(root.path().join("main.tex"), original).unwrap();
-    let session = EditingSession::create(root.path(), &settings(), "Ada").unwrap();
-    let id = session.files().unwrap().remove(0).id;
-    let projection = session.projection(&id).unwrap();
-    let heading = projection
-        .nodes
-        .iter()
-        .find(|node| node.kind == NodeKind::Heading)
-        .unwrap();
-    let prose = projection
-        .nodes
-        .iter()
-        .find(|node| node.kind == NodeKind::Prose && node.text.as_deref() == Some("Plain text."))
-        .unwrap();
-    let invalid = NodeBatch {
-        file_id: id.clone(),
-        expected_revision: 0,
-        source_hash: projection.source_hash,
-        replacements: vec![
-            NodeReplacement {
-                node_id: heading.id,
-                replacement: "New heading".into(),
-            },
-            NodeReplacement {
-                node_id: usize::MAX,
-                replacement: "Invalid".into(),
-            },
-        ],
-        origin: EditOrigin::Visual,
-        group: "visual:1".into(),
-    };
-    assert!(session.edit_nodes(invalid).is_err());
-    assert_eq!(session.read_file(&id).unwrap(), original);
-    session.reconcile_visible(0).unwrap();
-    let accepted = session
-        .edit_nodes(NodeBatch {
-            file_id: id.clone(),
-            expected_revision: 0,
-            source_hash: projection.source_hash,
-            replacements: vec![
-                NodeReplacement {
-                    node_id: heading.id,
-                    replacement: "New heading".into(),
-                },
-                NodeReplacement {
-                    node_id: prose.id,
-                    replacement: "New 20% & prose.".into(),
-                },
-            ],
-            origin: EditOrigin::Visual,
-            group: "visual:2".into(),
-        })
-        .unwrap();
-    assert_eq!(
-        session.read_file(&id).unwrap(),
-        "\\section{New heading}\r\nNew 20\\% \\& prose.\r\n"
-    );
-    session.undo(accepted).unwrap();
-    assert_eq!(session.read_file(&id).unwrap(), original);
 }

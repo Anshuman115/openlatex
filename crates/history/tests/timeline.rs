@@ -579,39 +579,3 @@ fn named_checkpoints_list_labels_without_mutating_history() {
     assert_eq!(history.revision(second).unwrap().label, None);
     assert_eq!(history.latest_revision().unwrap().unwrap().number, restored);
 }
-
-#[test]
-fn history_records_serialize_with_camel_case_field_names() {
-    let project = tempdir().unwrap();
-    fs::write(project.path().join("main.tex"), b"One").unwrap();
-    let mut history = History::create(project.path()).unwrap();
-    let first = history
-        .capture(&settings("runtime-a"), "Ada", None)
-        .unwrap();
-    fs::write(project.path().join("main.tex"), b"Two").unwrap();
-    let second = history
-        .capture(&settings("runtime-b"), "Ada", Some("Named"))
-        .unwrap();
-
-    let page = history.timeline(&query(MAX_TIMELINE_LIMIT)).unwrap();
-    let json = serde_json::to_value(&page).unwrap();
-    let entry = &json["entries"][0];
-    assert_eq!(entry["eventType"], "snapshot");
-    assert_eq!(entry["label"], "Named");
-    assert!(entry["createdMillis"].is_i64());
-    assert!(json["nextCursor"].is_null());
-
-    let comparison = history.compare_revisions(first, second).unwrap();
-    let json = serde_json::to_value(&comparison).unwrap();
-    assert_eq!(json["from"], first);
-    assert_eq!(json["to"], second);
-    assert_eq!(json["settings"]["before"]["rootFile"], "main.tex");
-    assert_eq!(json["settings"]["after"]["engine"], "pdflatex");
-    assert_eq!(json["files"][0]["contentChanged"].as_bool(), Some(true));
-    assert_eq!(
-        json["files"][0]["before"]["object"].as_str().unwrap().len(),
-        64
-    );
-    assert!(json["files"][0]["after"]["size"].is_u64());
-    assert!(json["directories"].is_array());
-}

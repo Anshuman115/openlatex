@@ -1,27 +1,25 @@
 pub mod import;
 
-use serde::Serialize;
 use std::{
     ffi::OsStr,
     fs, io,
     path::{Path, PathBuf},
 };
 
-#[derive(Debug, Serialize)]
+#[derive(Debug)]
 pub struct ProjectSummary {
     pub name: String,
     pub root: PathBuf,
     pub entries: Vec<ProjectEntry>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug)]
 pub struct ProjectEntry {
     pub path: PathBuf,
     pub kind: EntryKind,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryKind {
     File,
     Directory,

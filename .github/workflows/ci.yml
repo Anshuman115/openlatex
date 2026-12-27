@@ -29,24 +29,20 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Set up Node 24
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version-file: .nvmrc
       - name: Set up Rust 1.98.1
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
           toolchain: 1.98.1
           components: clippy, rustfmt
-      - name: Install locked dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts --no-fund
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
       - name: Check Rust warnings
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - name: Run filesystem behavior tests
+      - name: Run tests
         run: cargo test --workspace --locked
-      - name: Check JavaScript dependency advisories
-        run: npm audit
-      - name: Type-check, build frontend, and build standalone desktop
-        run: npm run tauri -- build --no-bundle -- --locked
+      - name: Check that the third-party notices match the locked dependencies
+        run: |
+          python3 scripts/build_notices.py
+          git diff --exit-code THIRD_PARTY_NOTICES.txt
+      - name: Build the app
+        run: scripts/build_app.sh

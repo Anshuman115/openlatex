@@ -4,7 +4,6 @@ use super::{
 };
 use openlatex_document::{NodeKind, project};
 use rusqlite::params;
-use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -29,15 +28,9 @@ const SOURCE_EXTENSIONS: &[&str] = &["tex", "ltx", "sty", "cls"];
 
 /// One user-visible change to the recorded project tree.
 ///
-/// `kind` selects the variant and every field name is camelCase on the wire so the UI can submit
-/// a change without translating it. Destructive variants name a recorded identity instead of a
-/// path; an external rename is never guessed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
+/// Destructive variants name a recorded identity instead of a path; an external rename is never
+/// guessed.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TreeChange {
     CreateFile {
         path: String,
@@ -66,8 +59,7 @@ pub enum TreeChange {
 
 /// One recorded source location that names a path literally. Nothing is rewritten; the UI decides
 /// what to show the author.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceReference {
     pub file_id: String,
     pub path: String,
@@ -78,8 +70,7 @@ pub struct SourceReference {
 
 /// Result of restoring one recorded file version. `path` is where the file was materialized,
 /// which may be its current path instead of the path recorded in the chosen revision.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RestoredFile {
     pub revision: i64,
     pub file_id: String,

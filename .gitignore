@@ -1,8 +1,4 @@
 /target/
-/node_modules/
-/apps/desktop/node_modules/
-/apps/desktop/dist/
-/apps/desktop/src-tauri/gen/
 /.impeccable/
 .DS_Store
 *.log
@@ -13,7 +9,6 @@
 /openspec/
 /.local-dev/
 __pycache__/
-/apps/desktop/public/pdfjs/
 /crates/compile-worker/target/
 .env*
 !.env.example
