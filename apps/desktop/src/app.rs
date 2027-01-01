@@ -1506,7 +1506,7 @@ impl App {
                 .inner;
             egui::ScrollArea::vertical().max_height(460.0).show(ui, |ui| {
                 ui.label("OpenLaTeX is free software. Original application code is licensed under the MIT License.");
-                ui.label("Copyright © 2026 Anshuman Tripathy.");
+                ui.label("Copyright © 2027 Anshuman Tripathy.");
                 ui.label("You may use, modify, and redistribute it. Copies must keep the copyright notice and the license text.");
                 ui.label(RichText::new("No warranty.").strong());
                 ui.label("This software is provided without warranty, including the implied warranties of merchantability or fitness for a particular purpose, to the extent permitted by law. The full license below governs.");

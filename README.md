@@ -2,12 +2,12 @@
 <h1 align="center">OpenLaTeX</h1>
 <p align="center">A LaTeX editor for macOS that works on your own folders and keeps their history.</p>
 <p align="center">
-  <a href="https://github.com/Anshuman115/openlatex/releases/latest"><b>Download version 0.1.1 for Apple silicon Macs</b></a>
+  <a href="https://github.com/Anshuman115/openlatex/releases/latest"><b>Download version 0.1.2 for Apple silicon Macs</b></a>
 </p>
 
 Open a folder that holds a LaTeX project. Edit the source, read the PDF beside it, and go back to any saved version. The files stay where they are, as ordinary files. There is no account and no server.
 
-**Version 0.1.1 does not compile LaTeX.** It shows PDFs that are already in the folder.
+**Version 0.1.2 does not compile LaTeX.** It shows PDFs that are already in the folder.
 
 ![Source editor with the outline on the left and the project PDF on the right](docs/source.webp)
 
@@ -30,7 +30,7 @@ The screenshots show an invented sample project. Its PDF was made with a separat
 
 You need a Mac with Apple silicon.
 
-1. Download `OpenLaTeX-0.1.1-macos-arm64.dmg` from the [release page](https://github.com/Anshuman115/openlatex/releases/latest) and open it.
+1. Download `OpenLaTeX-0.1.2-macos-arm64.dmg` from the [release page](https://github.com/Anshuman115/openlatex/releases/latest) and open it.
 2. Drag `OpenLaTeX` to Applications.
 3. Open it from Applications. macOS blocks it, because the app is not signed by a registered developer and not notarized.
 4. Go to System Settings, Privacy & Security, scroll down and choose Open Anyway.
