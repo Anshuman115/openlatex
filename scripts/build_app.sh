@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-version="0.1.1"
+version="0.1.2"
 app="target/bundle/OpenLaTeX.app"
 
 cargo build --release --locked -p openlatex-desktop
@@ -42,7 +42,7 @@ cat >"$app/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Copyright (c) 2026 Anshuman Tripathy, MIT License</string>
+  <key>NSHumanReadableCopyright</key><string>Copyright (c) 2027 Anshuman Tripathy, MIT License</string>
 </dict>
 </plist>
 PLIST
